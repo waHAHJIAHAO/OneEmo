@@ -243,18 +243,6 @@ If you do not use the default directory, you need to update `--model` in `script
 
 ## Emo-Chord Training
 
-### Strategy Description
-
-During training, this method reads a cyclic SFT data stream from `--chord_sft_dataset` and dynamically combines the SFT loss with the GRPO loss:
-
-```text
-L_CHORD = (1 - mu) * L_GRPO + mu * L_SFT
-```
-
-Here `mu` first warms up from 0 to `chord_mu_peak`, then decays via cosine annealing to `chord_mu_valley`; `chord_enable_phi_function` can enable token-level phi weights. This way, Emo-Chord first cold-starts from the model obtained in curriculum learning stage 1, and then preserves the SFT objective as a constraint during multi-task RL.
-
-### Recommended Workflow: RL Training Directly After Phase 1 Cold Start
-
 ERG/ESC rewards require a local Sentence-BERT model. When the repository already contains `ckpts/all-mpnet-base-v2`, set:
 
 ```bash
@@ -266,36 +254,21 @@ If you use the `process` reward in `train_sft_then_chord.sh`, you need to prepar
 ```bash
 export VIDEMO_JUDGE_BASE_URL=http://127.0.0.1:15555/v1
 export VIDEMO_JUDGE_MODEL=Qwen2.5-7B-Instruct
+bash scripts/train_sft_then_chord.sh
 ```
 
 The default judge address in the code is an internal address of the current development environment and should not be treated as a universal configuration. `train_grpo_chord.sh` uses `format answer` by default and does not enable `process`; the actual reward combination is determined by `--reward_funcs` and `--reward_weights` in the script.
 
-## Model Export and Inference
-
-### LoRA Merge Export
-
-SFT checkpoint export:
-
-```bash
-bash scripts/trans2Vllm_sft.sh
-```
-
-GRPO/CHORD checkpoint export:
-
-```bash
-bash scripts/trans2Vllm_grpo.sh
-```
-
-The base model, adapter checkpoint, and output directory in both scripts contain local absolute paths and need to be modified accordingly when reproducing.
-
-### Python Inference Entry Points
+## Inference 
 
 `inference_swift.py` uses the TransformersEngine, while `inference_vllm.py` uses the vLLM/OpenAI-compatible interface. Both read raw video, label, and transcription configuration via `config.py` and `dataset.py`.
 
 ```bash
 # Start the vLLM model first, then run inference
 python inference_vllm.py --datasets merunibench --model_path {path} --verbose
+```
 
+```bash
 # Directly use swift infer for inference
 CUDA_VISIBLE_DEVICES=0 python inference_swift.py \
   --datasets merunibench \
@@ -307,7 +280,7 @@ CUDA_VISIBLE_DEVICES=0 python inference_swift.py \
 
 `--datasets` accepts dataset groups defined in `config.py`, such as `merunibench`, `mir`, `msd`, `mhd`, `erg`, and `esc`, or you can pass a single dataset name directly.
 
-### evaluation
+## Evaluation
 
 please see the [Instruction](./eval/README.md) 
 
