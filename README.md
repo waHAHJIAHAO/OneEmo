@@ -270,9 +270,6 @@ export VIDEMO_JUDGE_MODEL=Qwen2.5-7B-Instruct
 
 The default judge address in the code is an internal address of the current development environment and should not be treated as a universal configuration. `train_grpo_chord.sh` uses `format answer` by default and does not enable `process`; the actual reward combination is determined by `--reward_funcs` and `--reward_weights` in the script.
 
-This is the workflow corresponding to `scripts/train_sft_then_chord.sh`:
-
-
 ## Model Export and Inference
 
 ### LoRA Merge Export
