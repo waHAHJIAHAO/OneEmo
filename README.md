@@ -255,60 +255,6 @@ Here `mu` first warms up from 0 to `chord_mu_peak`, then decays via cosine annea
 
 ### Recommended Workflow: RL Training Directly After Phase 1 Cold Start
 
-This is the workflow corresponding to `scripts/train_sft_then_chord.sh`:
-
-```text
-Qwen3.5-4B
-      |
-      v
-SFT Stage 1 cold start
-      |
-      v
-Export Stage 1 full model
-      |
-      v
-vLLM rollout service + Emo-Chord
-```
-
-1. First complete Phase 1 SFT and model export above.
-2. Modify `--model` in `scripts/rollout_grpo.sh` so that it points to the full model exported in Phase 1, then start the rollout service:
-   ```bash
-   CUDA_VISIBLE_DEVICES=1 bash ./scripts/rollout_grpo.sh
-   ```
-   The default service address is `127.0.0.1:8000`; the model path must be modified directly in the script.
-3. Start the LLM-as-a-Judge service:
-   ```bash
-   bash ./scripts/start_judge.sh
-   ```
-   The default service address is `127.0.0.1:15555`, and the judge model is Qwen2.5-7B-Instruct.
-4. Start the Emo-Chord training:
-   ```bash
-   bash ./scripts/train_sft_then_chord.sh
-   ```
-
-`train_sft_then_chord.sh` is already configured with `--chord_sft_dataset`, `--chord_mu_warmup_steps`, `--chord_mu_decay_steps`, `--chord_mu_peak`, `--chord_mu_valley`, and `--chord_enable_phi_function true`, and loads `reward/reward_plugin.py`.
-
-### Run Emo-Chord After Full Curriculum Learning
-
-If you prefer to first complete Phase 1 and Phase 2, and then perform RL, you can use `scripts/train_grpo_chord.sh`:
-
-1. Complete Phase 1 and Phase 2, and export the Phase 2 full model.
-2. Modify `--model` in `scripts/rollout_grpo.sh` to the Phase 2 full model, and keep the rollout service running.
-3. Write the Phase 2 model path and output directory into the CHORD script:
-   ```bash
-   bash ./scripts/train_grpo_chord.sh
-   ```
-
-This script uses the RL data directory `datas/rl/` by default, and uses `datas/sftnew/` as `--chord_sft_dataset`.
-
-### Reward Functions and Dependencies
-
-`reward/reward_plugin.py` registers three types of rewards:
-
-- `format`: checks whether the output contains a single `<think>...</think>` reasoning block;
-- `process`: evaluates factual consistency and reasoning-answer consistency via a judge service compatible with the OpenAI Chat Completions API; ERG/ESC uses the corresponding interaction evaluation dimensions;
-- `answer`: computes label matching for classification tasks, multi-label WAF for OVMER, and text similarity using a local Sentence-BERT for ERG/ESC, combined with reasoning/answer length gating.
-
 ERG/ESC rewards require a local Sentence-BERT model. When the repository already contains `ckpts/all-mpnet-base-v2`, set:
 
 ```bash
@@ -323,6 +269,9 @@ export VIDEMO_JUDGE_MODEL=Qwen2.5-7B-Instruct
 ```
 
 The default judge address in the code is an internal address of the current development environment and should not be treated as a universal configuration. `train_grpo_chord.sh` uses `format answer` by default and does not enable `process`; the actual reward combination is determined by `--reward_funcs` and `--reward_weights` in the script.
+
+This is the workflow corresponding to `scripts/train_sft_then_chord.sh`:
+
 
 ## Model Export and Inference
 
@@ -363,12 +312,10 @@ CUDA_VISIBLE_DEVICES=0 python inference_swift.py \
 
 ### evaluation
 
-please see the /eval/README.md
+please see the [Instruction](./eval/README.md) 
 
 ## Notes
 
-- The training scripts default to a two-GPU SFT configuration and a single-GPU rollout/RL configuration; when GPU memory is insufficient, you need to adjust batch size, number of video frames, gradient accumulation, and the DeepSpeed configuration together.
-- Multimodal training depends on environment variables such as `IMAGE_MAX_TOKEN_NUM=1024`, `VIDEO_MAX_TOKEN_NUM=128`, and `FPS_MAX_FRAMES=16`; these values can be tuned according to your GPU memory.
 - The licenses of the original videos and each dataset are determined by their original publishers. Please follow the corresponding dataset licenses and terms of use before using the data.
 
 ## Citation
