@@ -30,7 +30,7 @@
 English | [Chinese](README_zh.md)
 
 <p align="center">
-  <img src="assets/framework.png" width="600" alt="framework">
+  <img src="assets/framework.png" width="800" alt="framework">
 </p>
 
 OneEmo targets video emotion intelligence, unifying emotion perception, emotion understanding, and emotion interaction within a single multimodal reasoning model. It covers sentiment analysis (MSA), basic emotion recognition (B-MER), open-vocabulary emotion recognition(OV-MER), intention recognition (MIR), humor & sarcasm understanding (MHU & MSU), empathic response generation (ERG) and emotional support conversation (ESC). Compared with models of similar scale, OneEmo achieves SOTA results on eight emotion tasks. The training pipeline consists of two core components:
