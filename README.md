@@ -17,6 +17,7 @@
 
 ## 📅 Updates
 
+- **[Dec 2026]** 🥳 Ours paper has been ACCEPTED for publication in the IEEE Transactions on Multimedia.
 - **[Aug 2026]** 🥰 Online demo is available at [HF Space.](https://huggingface.co/spaces/Jiaha0Hu4ng/OneEmo) 
 - **[Aug 2026]** 🚀 Released the **datasets** and evaluation **scripts**.
 - **[Aug 2026]** 🎉 Released the **Paper**.
